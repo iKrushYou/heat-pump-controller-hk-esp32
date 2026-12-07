@@ -236,11 +236,11 @@ static void onHomeKitWrite() {
                                   coolingThresholdTemperature->getNewVal<float>()) / 2.0f);
     }
 
-    // --- fan speed. A speed of 0 means QUIET, but it is also what a slider drag-to-zero sends along with
-    // Active=0, so ignore 0 when the same write turns the fan off.
+    // --- fan speed. A speed of 0 means QUIET, but Apple Home also sends a lone 0 when you tap or drag the slider
+    // to the bottom. Only honour 0 as QUIET while the fan is (or is being turned) on.
     if (fanRotationSpeed->updated()) {
         const int speed = fanRotationSpeed->getNewVal();
-        if (!(speed == 0 && activeWritten && active == 0)) w.fan = fanNameFor(speed);
+        if (!(speed == 0 && active == 0)) w.fan = fanNameFor(speed);
     }
 
     // --- vane
