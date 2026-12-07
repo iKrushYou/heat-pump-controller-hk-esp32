@@ -270,7 +270,7 @@ struct ThermostatController final : Service::Thermostat {
         targetTemperature->setRange(HP_MIN_TEMP_C, HP_MAX_TEMP_C, 0.5);
         currentHeatingCoolingState = new Characteristic::CurrentHeatingCoolingState();
         targetHeatingCoolingState = new Characteristic::TargetHeatingCoolingState();
-        targetHeatingCoolingState->setRange(0, 3);
+        // range is the HAP default 0..3 (off/heat/cool/auto)
         coolingThresholdTemperature = new Characteristic::CoolingThresholdTemperature(22);
         coolingThresholdTemperature->setRange(HP_MIN_TEMP_C, HP_MAX_TEMP_C, 0.5);
         heatingThresholdTemperature = new Characteristic::HeatingThresholdTemperature(20);
