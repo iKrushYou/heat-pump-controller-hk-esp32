@@ -50,6 +50,7 @@ public:
         hp_ = hp;
         onSettings_ = onSettings;
         onRoomTemp_ = onRoomTemp;
+        nextReconnect_ = millis() + HP_RECONNECT_INTERVAL_MS;   // setup() already tried once
         // Timestamp every settings packet so we know when state is fresh.
         // packet layout (library): [1]=0x62 reply, [5]=0x02 settings
         hp_->setPacketCallback([this](byte *packet, unsigned int, char *dir) {
@@ -80,8 +81,16 @@ public:
 
         if (reached(nextPump_, now)) {
             nextPump_ = now + HP_PUMP_INTERVAL_MS;
-            hp_->sync();
-            pollRoomTemp();
+            // HeatPump::sync() does a blocking (~6 s) connect() whenever the link is down, and we run on
+            // HomeSpan's task, so back off hard while disconnected or HomeKit handshakes time out.
+            if (hp_->isConnected() || reached(nextReconnect_, now)) {
+                if (!hp_->isConnected()) {
+                    nextReconnect_ = now + HP_RECONNECT_INTERVAL_MS;
+                    LOG0("HpSync: unit link down, reconnecting (blocks ~6 s)\n");
+                }
+                hp_->sync();
+                pollRoomTemp();
+            }
         }
 
         switch (phase_) {
@@ -113,6 +122,7 @@ private:
     unsigned long dueAt_ = 0;    // DEBOUNCE: when to send
     unsigned long sentAt_ = 0;   // VERIFY: when the write went out
     unsigned long nextPump_ = 0;
+    unsigned long nextReconnect_ = 0;
     unsigned long quietUntil_ = 0;
     unsigned long lastSettingsRx_ = 0;
     bool haveSettings_ = false;

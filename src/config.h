@@ -6,6 +6,9 @@
 // the library itself rate-limits to one request per 2 s, cycling settings/room-temp/status/...).
 #define HP_PUMP_INTERVAL_MS 250
 
+// While the unit link is down, retry this often. Each attempt blocks HomeKit for ~6 s (library connect()).
+#define HP_RECONNECT_INTERVAL_MS 60000
+
 // After a HomeKit write, wait this long for further writes (HA sends Active + RotationSpeed separately)
 // before sending one combined command to the unit.
 #define HK_WRITE_DEBOUNCE_MS 1000
