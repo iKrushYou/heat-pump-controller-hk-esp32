@@ -26,7 +26,7 @@
 #include "DeviceConfig.h"
 #include "HpSync.h"
 
-#define FIRMWARE_VERSION "0.10"
+#define FIRMWARE_VERSION "0.11"
 
 HeatPump heatPump;
 HpSync hpSync;
@@ -346,6 +346,9 @@ void setup() {
     if (STATUS_PIN > 0) homeSpan.setStatusPin(STATUS_PIN);
     if (CONTROL_PIN > 0) homeSpan.setControlPin(CONTROL_PIN);
     homeSpan.setSketchVersion(FIRMWARE_VERSION);
+    // OTA: password-protected (set it once with the "O" serial command); safe-load rolls
+    // back to the previous firmware if the new one fails to boot and reconnect.
+    homeSpan.enableOTA(true, true);
     homeSpan.begin(Category::Thermostats, deviceConfig.name.c_str());
     registerDeviceCommands();
 
